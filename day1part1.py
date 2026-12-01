@@ -1,21 +1,31 @@
 from pathlib import Path
 from collections import defaultdict
-from math import prod
+from heapq import heappush, heappop
+import math
 
-input_path = Path(__file__).with_name("day1part1input.txt")
+input_path = Path(__file__).with_name("day1input.txt")
 
 with input_path.open(encoding="utf-8") as file:
     input = [int(line.strip()) for line in file if line.strip()]
 
-counter = defaultdict(int)
+print(f"IDs processed: {len(input)}")
+
+counts = defaultdict(int)
 
 for n in input:
-    counter[n] += 1
+    counts[n] += 1
 
-sorted_counts_desc = sorted(counter.items(), key=lambda item: item[1], reverse=True)
-print(sorted_counts_desc)
-print(prod(sorted_counts_desc[i][0] for i in range(3)))
+# make a min-heap of size k=3, to find the 3 most frequent elements
+heap = []
+k = 3
 
-sorted_counts_asc = sorted(counter.items(), key=lambda item: item[1], reverse=False)
-print(sorted_counts_asc)
-print(prod(sorted_counts_asc[i][0] for i in range(3)))
+for n, count in counts.items():
+    heappush(heap, (count, n))
+
+    # trim the heap back down to k (3)
+    if len(heap) > k:
+        heappop(heap)
+
+most_frequent_ids = [n for _, n in heap]
+print(f"Most Frequent {k} IDs: {most_frequent_ids}")
+print(f"Product: {math.prod(most_frequent_ids)}")
